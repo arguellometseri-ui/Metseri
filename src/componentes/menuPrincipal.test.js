@@ -27,6 +27,7 @@ before(async () => {
   componentes = {
     ...(await vite.ssrLoadModule('/src/componentes/menuPrincipal.jsx')),
     ...(await vite.ssrLoadModule('/src/componentes/dialogoAcercaDe.jsx')),
+    ...(await vite.ssrLoadModule('/src/componentes/dialogoVideosTutoriales.jsx')),
     ...(await vite.ssrLoadModule('/src/datos/acercaDe.js')),
     ...(await vite.ssrLoadModule('/src/componentes/franjaInstitucional.jsx')),
   }
@@ -39,7 +40,7 @@ after(async () => {
 const nada = () => {}
 const representar = (nombre, propiedades = {}) => renderToStaticMarkup(createElement(componentes[nombre], propiedades))
 const menu = (abierto) => representar('MenuPrincipal', {
-  abierto, botonRef: { current: null }, alAlternar: nada, alCerrar: nada, alAbrirAdministracion: nada, alAbrirAcerca: nada,
+  abierto, botonRef: { current: null }, alAlternar: nada, alCerrar: nada, alAbrirAdministracion: nada, alAbrirTutoriales: nada, alAbrirAcerca: nada,
 })
 const contar = (html, texto) => html.split(texto).length - 1
 
@@ -67,6 +68,20 @@ describe('Acerca de (MN-16, MN-17)', () => {
   })
 })
 
+describe('Videos tutoriales', () => {
+  it('lista los nueve títulos numerados y espera a que se elija un video para montar el reproductor', () => {
+    const html = representar('DialogoVideosTutoriales', { alCerrar: nada })
+    assert.match(html, /<dialog[^>]*aria-labelledby="([^"]+)"[^>]*>.*?<h2 id="\1">Videos tutoriales<\/h2>/s)
+    const titulos = [...html.matchAll(/<span class="videos-tutoriales__titulo">([^<]+)<\/span>/g)]
+    assert.deepEqual(titulos.map(([, titulo]) => titulo), [
+      '1. Navegación inicial', '2. Navegación móvil', '3. Navegación VR', '4. Franja institucional',
+      '5. Inicio de sesión', '6. Editar libro', '7. Agregar o eliminar un libro', '8. Búsqueda de un libro', '9. Cerrar sesión',
+    ])
+    assert.equal(contar(html, 'class="videos-tutoriales__miniatura"'), 9)
+    assert.doesNotMatch(html, /<video\b/)
+  })
+})
+
 describe('Menú del banner (MN-01, MN-02)', () => {
   it('es un control con nombre accesible que indica si está expandido y controla su panel', () => {
     const cerrado = menu(false)
@@ -82,12 +97,13 @@ describe('Menú del banner (MN-01, MN-02)', () => {
     assert.equal(/role="menu(item)?"/.test(menu(true)), false)
   })
 
-  it('ofrece, en este orden, Instalar Metseri, la descarga sin conexión, Administración y Acerca de', () => {
+  it('muestra Instalar Metseri, la descarga sin conexión, Administración, Videos tutoriales y Acerca de, en ese orden', () => {
     const html = menu(true)
-    const orden = ['Instalar Metseri', 'La descarga está disponible en la versión de producción.', 'href="/admin"', '>Acerca de<'].map((texto) => html.indexOf(texto))
+    const orden = ['Instalar Metseri', 'La descarga está disponible en la versión de producción.', 'href="/admin"', '>Videos tutoriales<', '>Acerca de<'].map((texto) => html.indexOf(texto))
     assert.ok(orden.every((posicion) => posicion >= 0), `faltan opciones: ${orden}`)
     assert.deepEqual([...orden].sort((a, b) => a - b), orden)
     assert.ok(html.includes('Administración'))
+    assert.match(html, /<button class="menu-principal__opcion" type="button" aria-haspopup="dialog"><svg[^>]*>.*?<\/svg>Videos tutoriales<\/button>/)
   })
 
   it('el panel permanece montado aunque el Menú esté cerrado (conserva el estado de la descarga)', () => {
@@ -110,7 +126,6 @@ describe('banner sin accesos sueltos (MN-03, MN-27)', () => {
     assert.equal(banner.includes('franja-institucional__administracion'), false)
     assert.equal(banner.includes('franja-institucional__descarga'), false)
     assert.equal(banner.includes('aria-label="Instalar o descargar"'), false)
-    assert.equal(banner.includes('aria-haspopup="dialog"'), false)
     assert.equal(banner.includes('Instalar o descargar'), false)
   })
 
@@ -119,7 +134,7 @@ describe('banner sin accesos sueltos (MN-03, MN-27)', () => {
     assert.ok(banner.indexOf('href="/admin"') > banner.indexOf('menu-principal__panel'))
   })
 
-  it('hay una sola instancia de instalar y de descargar y un solo diálogo (el de Acerca de)', () => {
+  it('hay una sola instancia de instalar y de descargar y los tutoriales se montan al abrirlos', () => {
     assert.equal(contar(banner, 'Instalar Metseri'), 1)
     assert.equal(contar(banner, 'aplicacion-metseri__sin-conexion'), 1)
     assert.equal(contar(banner, '<dialog'), 1)

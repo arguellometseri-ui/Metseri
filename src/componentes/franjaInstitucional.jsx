@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import logoBiblioteca from '../assets/instituciones/logoBiblioteca.png'
 import logoCecan from '../assets/instituciones/logoCecan.png'
 import { DialogoAcercaDe } from './dialogoAcercaDe.jsx'
+import { DialogoVideosTutoriales } from './dialogoVideosTutoriales.jsx'
 import { MenuPrincipal } from './menuPrincipal.jsx'
 import './franjaInstitucional.css'
 
@@ -13,11 +14,14 @@ export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
   const [apertura, setApertura] = useState(null)
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [acercaAbierto, setAcercaAbierto] = useState(false)
+  const [tutorialesAbiertos, setTutorialesAbiertos] = useState(false)
   const abierta = activa && apertura !== null
+  const dialogoAbierto = acercaAbierto || tutorialesAbiertos
 
   if (!activa && apertura !== null) setApertura(null)
   if (!abierta && menuAbierto) setMenuAbierto(false)
   if (!activa && acercaAbierto) setAcercaAbierto(false)
+  if (!activa && tutorialesAbiertos) setTutorialesAbiertos(false)
 
   useEffect(() => {
     if (apertura === 'teclado') menuBotonRef.current?.focus({ preventScroll: true })
@@ -56,7 +60,7 @@ export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
   }
 
   function cerrarAlSalir(evento) {
-    if (evento.pointerType === 'mouse' && apertura === 'raton' && !menuAbierto && !acercaAbierto) setApertura(null)
+    if (evento.pointerType === 'mouse' && apertura === 'raton' && !menuAbierto && !dialogoAbierto) setApertura(null)
   }
 
   function abrirConBoton(evento) {
@@ -65,7 +69,17 @@ export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
   }
 
   function cerrarAlPerderFoco(evento) {
-    if (apertura === 'teclado' && !menuAbierto && !acercaAbierto && !evento.currentTarget.contains(evento.relatedTarget)) setApertura(null)
+    if (apertura === 'teclado' && !menuAbierto && !dialogoAbierto && !evento.currentTarget.contains(evento.relatedTarget)) setApertura(null)
+  }
+
+  function abrirTutoriales() {
+    setMenuAbierto(false)
+    setTutorialesAbiertos(true)
+  }
+
+  function cerrarTutoriales() {
+    setTutorialesAbiertos(false)
+    menuBotonRef.current?.focus({ preventScroll: true })
   }
 
   return (
@@ -90,11 +104,13 @@ export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
             alAlternar={() => setMenuAbierto((actual) => !actual)}
             alCerrar={() => setMenuAbierto(false)}
             alAbrirAdministracion={alAbrirAdministracion}
+            alAbrirTutoriales={abrirTutoriales}
             alAbrirAcerca={() => { setMenuAbierto(false); setAcercaAbierto(true) }}
           />
         </div>
       </header>
       <DialogoAcercaDe abierto={acercaAbierto} alCerrar={() => { setAcercaAbierto(false); menuBotonRef.current?.focus({ preventScroll: true }) }} />
+      {tutorialesAbiertos && <DialogoVideosTutoriales alCerrar={cerrarTutoriales} />}
     </div>
   )
 }

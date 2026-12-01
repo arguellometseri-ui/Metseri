@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => ({
     },
     workbox: {
       globPatterns: ['index.html', 'assets/**/*', 'imagenes/**/*.webp', 'iconosPwa/metseriTactil180.png'],
+      globIgnores: ['**/node_modules/**/*', '**/*.mp4'],
       navigateFallback: 'index.html',
       navigateFallbackAllowlist: [/^\/(?:\?|$)/u],
       cleanupOutdatedCaches: true,

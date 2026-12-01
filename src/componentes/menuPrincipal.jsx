@@ -5,7 +5,7 @@ import { InstalacionMetseri } from './dialogoAplicacionMetseri.jsx'
 // Menú del banner (patrón disclosure). «Instalar Metseri» y «Descargar para usar sin conexión» son los
 // componentes existentes, sin cambios. El panel permanece montado y se oculta con `hidden` para que
 // DescargaSinConexion conserve su estado y la lectura de la copia guardada, como en el diálogo anterior.
-export function MenuPrincipal({ abierto, botonRef, alAlternar, alCerrar, alAbrirAdministracion, alAbrirAcerca }) {
+export function MenuPrincipal({ abierto, botonRef, alAlternar, alCerrar, alAbrirAdministracion, alAbrirTutoriales, alAbrirAcerca }) {
   const idPanel = useId()
 
   return (
@@ -28,6 +28,14 @@ export function MenuPrincipal({ abierto, botonRef, alAlternar, alCerrar, alAbrir
             <span className="franja-institucional__icono-administracion" aria-hidden="true" />
             Administración
           </a>
+          <button className="menu-principal__opcion" type="button" aria-haspopup="dialog" onClick={alAbrirTutoriales}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m10 9 5 3-5 3Z" />
+            </svg>
+            Videos tutoriales
+          </button>
           <button className="menu-principal__opcion" type="button" onClick={alAbrirAcerca}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
