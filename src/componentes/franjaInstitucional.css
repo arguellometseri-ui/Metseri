@@ -279,6 +279,33 @@
 
 .videos-tutoriales__contenido { padding: var(--relleno-dialogo); }
 
+.videos-tutoriales__pestanas {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--borde-tutoriales);
+}
+
+.videos-tutoriales__pestanas button {
+  min-height: 44px;
+  padding: 6px clamp(8px, 3vw, 16px);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--fondo-franja);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.videos-tutoriales__pestanas button:is(:hover, [aria-selected="true"]) {
+  background: color-mix(in srgb, var(--fondo-franja) 8%, transparent);
+}
+
+.videos-tutoriales__pestanas button[aria-selected="true"] { border-bottom-color: currentColor; }
+
 .videos-tutoriales ol {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CUERPOS_CELESTES } from '../datos/cuerposCelestes.js'
+import { VIDEOS_ADMINISTRACION } from '../datos/videosTutoriales.js'
 import { etiquetaPestanaRegistros, filtrarRegistros, hayCriteriosActivos } from '../administracion/registrosBibliograficos.js'
 import { eliminarLibroAdministrativo, guardarLibroAdministrativo, listarLibrosAdministrativos } from '../servicios/gestionBibliografica.js'
 import { ListadoBibliografico } from './listadoBibliografico.jsx'
 import { FormularioLibro } from './formularioLibro.jsx'
 import { ConfirmacionEliminarLibro } from './confirmacionEliminarLibro.jsx'
+import { DialogoVideosTutoriales } from './dialogoVideosTutoriales.jsx'
 import { PieInstitucional } from './pieInstitucional.jsx'
 import './panelAdministrativo.css'
 
@@ -24,8 +26,10 @@ export function ModuloAdministrativo({ alCerrarSesion }) {
   const [registroEliminarId, setRegistroEliminarId] = useState(null)
   const [busqueda, setBusqueda] = useState('')
   const [cuerpoId, setCuerpoId] = useState('')
+  const [tutorialesAbiertos, setTutorialesAbiertos] = useState(false)
   const contenedor = useRef(null)
   const campoBusqueda = useRef(null)
+  const botonTutoriales = useRef(null)
   const focoAlVolver = useRef(null)
   const operacionEnCurso = useRef(false)
 
@@ -157,6 +161,13 @@ export function ModuloAdministrativo({ alCerrarSesion }) {
               </svg>
               <span>Agregar libro</span>
             </button>
+            <button type="button" className="panel-admin__pestana" ref={botonTutoriales} aria-haspopup="dialog" onClick={() => setTutorialesAbiertos(true)}>
+              <svg className="panel-admin__icono-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m10 9 5 3-5 3Z" />
+              </svg>
+              <span>Videos tutoriales</span>
+            </button>
           </nav>
           <div className="panel-admin__sesion">
             <a className="panel-admin__enlace" href="/" aria-label="Volver a la exploración" title="Volver a la exploración">
@@ -228,6 +239,10 @@ export function ModuloAdministrativo({ alCerrarSesion }) {
 
       <PieInstitucional />
 
+      {tutorialesAbiertos && <DialogoVideosTutoriales videosAdministracion={VIDEOS_ADMINISTRACION} alCerrar={() => {
+        setTutorialesAbiertos(false)
+        botonTutoriales.current?.focus()
+      }} />}
       {pantallaVisible === 'listado' && registroEliminar && (
         <ConfirmacionEliminarLibro key={registroEliminar.id} registro={registroEliminar} eliminando={operando}
           alCerrar={() => setRegistroEliminarId(null)} alEliminar={eliminarLibro} />

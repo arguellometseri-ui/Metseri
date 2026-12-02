@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{VideosTutoriales/[5-9].*.mp4,src/assets/tutoriales/{inicioSesion,editarLibro,agregarEliminarLibro,busquedaLibro,cerrarSesion}.webp}"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)?",

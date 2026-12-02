@@ -307,7 +307,7 @@ Arrastre confirmado, múltiples punteros, cancelación del gesto, flechas, pérd
 
 ### Requirement: Instrucción inicial de controles VR
 
-Cada entrada a VR SHALL mostrar en ambos ojos «Pulsa tap para seleccionar. Pulsa dos tap para recentrar.», legible mediante la óptica existente y con texto accesible. El primer tap en cualquier punto del cielo SHALL ocultarla sin seleccionar ni accionar fichas. El segundo tap rápido SHALL poder completar el doble tap de recentrado. Salir, abrir Ajustar visor, perder contexto o destruir SHALL retirar la instrucción; volver a entrar SHALL mostrarla de nuevo.
+Cada entrada a VR SHALL mostrar en ambos ojos «Pulsa el botón para seleccionar. Pulsa el botón dos veces para recentrar.», legible mediante la óptica existente y con texto accesible. El primer tap en cualquier punto del cielo SHALL ocultarla sin seleccionar ni accionar fichas. El segundo tap rápido SHALL poder completar el doble tap de recentrado. Salir, abrir Ajustar visor, perder contexto o destruir SHALL retirar la instrucción; volver a entrar SHALL mostrarla de nuevo.
 
 #### Scenario: Primer tap
 - **WHEN** se entra en VR y se toca en cualquier punto de una de las mitades

@@ -6,7 +6,7 @@ import { DialogoVideosTutoriales } from './dialogoVideosTutoriales.jsx'
 import { MenuPrincipal } from './menuPrincipal.jsx'
 import './franjaInstitucional.css'
 
-export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
+export function FranjaInstitucional({ activa, alAbrirAdministracion, tutorialesAbiertos, alAbrirTutoriales, alCerrarTutoriales }) {
   const idPanel = useId()
   const zonaRef = useRef(null)
   const botonRef = useRef(null)
@@ -14,14 +14,12 @@ export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
   const [apertura, setApertura] = useState(null)
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [acercaAbierto, setAcercaAbierto] = useState(false)
-  const [tutorialesAbiertos, setTutorialesAbiertos] = useState(false)
   const abierta = activa && apertura !== null
   const dialogoAbierto = acercaAbierto || tutorialesAbiertos
 
   if (!activa && apertura !== null) setApertura(null)
   if (!abierta && menuAbierto) setMenuAbierto(false)
   if (!activa && acercaAbierto) setAcercaAbierto(false)
-  if (!activa && tutorialesAbiertos) setTutorialesAbiertos(false)
 
   useEffect(() => {
     if (apertura === 'teclado') menuBotonRef.current?.focus({ preventScroll: true })
@@ -74,12 +72,7 @@ export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
 
   function abrirTutoriales() {
     setMenuAbierto(false)
-    setTutorialesAbiertos(true)
-  }
-
-  function cerrarTutoriales() {
-    setTutorialesAbiertos(false)
-    menuBotonRef.current?.focus({ preventScroll: true })
+    alAbrirTutoriales(menuBotonRef.current)
   }
 
   return (
@@ -110,7 +103,7 @@ export function FranjaInstitucional({ activa, alAbrirAdministracion }) {
         </div>
       </header>
       <DialogoAcercaDe abierto={acercaAbierto} alCerrar={() => { setAcercaAbierto(false); menuBotonRef.current?.focus({ preventScroll: true }) }} />
-      {tutorialesAbiertos && <DialogoVideosTutoriales alCerrar={cerrarTutoriales} />}
+      {activa && tutorialesAbiertos && <DialogoVideosTutoriales alCerrar={alCerrarTutoriales} />}
     </div>
   )
 }

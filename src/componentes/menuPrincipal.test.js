@@ -69,16 +69,15 @@ describe('Acerca de (MN-16, MN-17)', () => {
 })
 
 describe('Videos tutoriales', () => {
-  it('lista los nueve títulos numerados y espera a que se elija un video para montar el reproductor', () => {
+  it('lista solo los cuatro videos públicos y espera una selección para montar el reproductor', () => {
     const html = representar('DialogoVideosTutoriales', { alCerrar: nada })
     assert.match(html, /<dialog[^>]*aria-labelledby="([^"]+)"[^>]*>.*?<h2 id="\1">Videos tutoriales<\/h2>/s)
     const titulos = [...html.matchAll(/<span class="videos-tutoriales__titulo">([^<]+)<\/span>/g)]
     assert.deepEqual(titulos.map(([, titulo]) => titulo), [
       '1. Navegación inicial', '2. Navegación móvil', '3. Navegación VR', '4. Franja institucional',
-      '5. Inicio de sesión', '6. Editar libro', '7. Agregar o eliminar un libro', '8. Búsqueda de un libro', '9. Cerrar sesión',
     ])
-    assert.equal(contar(html, 'class="videos-tutoriales__miniatura"'), 9)
-    assert.doesNotMatch(html, /<video\b/)
+    assert.equal(contar(html, 'class="videos-tutoriales__miniatura"'), 4)
+    assert.doesNotMatch(html, /<video\b|role="tablist"|\/api\/admin\/tutoriales/)
   })
 })
 

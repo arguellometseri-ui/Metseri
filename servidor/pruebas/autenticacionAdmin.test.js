@@ -17,7 +17,7 @@ async function conServidor(app, ejecutar) {
   try { await ejecutar(origen) } finally { await new Promise((resolver, rechazar) => servidor.close((error) => error ? rechazar(error) : resolver())) }
 }
 
-test('dos instancias comparten la sesión, sirven portadas en paralelo y reconocen la revocación', async () => {
+test('dos instancias comparten y revocan la sesión que protege portadas y tutoriales', async () => {
   const sesiones = new Set()
   const solicitar = async (url, opciones) => {
     assert.equal(url.origin, entornoPrueba.SUPABASE_URL)
@@ -63,12 +63,38 @@ test('dos instancias comparten la sesión, sirven portadas en paralelo y reconoc
       await imagen.arrayBuffer()
     }))
 
+    for (const numero of [5, 6, 7, 8, 9]) {
+      const rutaTutorial = `/api/admin/tutoriales/${numero}`
+      for (const recurso of ['video', 'miniatura']) {
+        const sinSesion = await fetch(segunda + rutaTutorial + `/${recurso}`)
+        assert.equal(sinSesion.status, 401)
+      }
+      const video = await fetch(segunda + rutaTutorial + '/video', { headers: { Cookie: cookie, Range: 'bytes=0-15' } })
+      assert.equal(video.status, 206)
+      assert.equal(video.headers.get('content-type'), 'video/mp4')
+      assert.match(video.headers.get('content-range'), /^bytes 0-15\/\d+$/)
+      assert.equal(video.headers.get('cache-control'), 'private, no-store')
+      assert.equal(Buffer.from(await video.arrayBuffer()).toString('ascii', 4, 8), 'ftyp')
+
+      const miniatura = await fetch(segunda + rutaTutorial + '/miniatura', opciones)
+      assert.equal(miniatura.status, 200)
+      assert.equal(miniatura.headers.get('content-type'), 'image/webp')
+      assert.equal(miniatura.headers.get('cache-control'), 'private, no-store')
+      assert.equal(Buffer.from(await miniatura.arrayBuffer()).toString('ascii', 8, 12), 'WEBP')
+    }
+    const rutaVideo = '/api/admin/tutoriales/6/video'
+    const rangoInvalido = await fetch(segunda + rutaVideo, { headers: { Cookie: cookie, Range: 'bytes=999999999-' } })
+    assert.equal(rangoInvalido.status, 416)
+    assert.match(rangoInvalido.headers.get('content-range'), /^bytes \*\/\d+$/)
+    assert.equal((await fetch(segunda + '/api/admin/tutoriales/4/video', opciones)).status, 404)
+
     const salida = await fetch(`${segunda}/api/admin/sesion`, { ...opciones, method: 'DELETE' })
     assert.equal(salida.status, 200)
     assert.match(salida.headers.get('set-cookie'), /Max-Age=0/)
     assert.equal(sesiones.size, 0)
     assert.equal((await fetch(primera + ruta, opciones)).status, 401)
     assert.equal((await fetch(segunda + ruta, opciones)).status, 401)
+    assert.equal((await fetch(segunda + rutaVideo, opciones)).status, 401)
   }))
 })
 

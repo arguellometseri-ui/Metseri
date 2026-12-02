@@ -33,6 +33,13 @@ export default defineConfig(({ mode }) => ({
     },
   })],
   server: {
+    fs: {
+      deny: [
+        '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**',
+        '**/VideosTutoriales/[5-9].*.mp4',
+        '**/src/assets/tutoriales/{inicioSesion,editarLibro,agregarEliminarLibro,busquedaLibro,cerrarSesion}.webp',
+      ],
+    },
     proxy: { '/api': `http://localhost:${process.env.PORT || loadEnv(mode, process.cwd(), 'PORT').PORT || 3000}` },
   },
 }))

@@ -57,6 +57,11 @@
 .panel-admin__navegacion .panel-admin__pestana:focus-visible { outline-offset: -4px; }
 .panel-admin__navegacion .panel-admin__pestana[aria-current='page']:focus-visible { outline-color: var(--admin-tinto); }
 
+.panel-admin .videos-tutoriales {
+  --fondo-franja: var(--admin-tinto);
+  --icono-franja: var(--admin-marfil);
+}
+
 /* Regreso al listado */
 .panel-admin__volver { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; margin: 0 0 12px; padding: 0 2px; border: 0; background: none; color: var(--admin-texto-secundario); font: inherit; font-size: .84rem; cursor: pointer; }
 .panel-admin__volver:hover { color: var(--admin-tinto); text-decoration: underline; }
@@ -245,7 +250,7 @@
     inset-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
     bottom: var(--panel-admin-base-menu);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 4px;
     max-width: 460px;
     min-height: var(--panel-admin-alto-menu);
@@ -264,6 +269,7 @@
     gap: 4px;
     padding: 0;
   }
+  .panel-admin__menu .panel-admin__navegacion { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .panel-admin__menu :is(.panel-admin__pestana, .panel-admin__enlace, .panel-admin__sesion button) {
     display: flex;
     flex-direction: column;

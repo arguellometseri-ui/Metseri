@@ -3,8 +3,8 @@ import { calcularOpticaVisor } from './perfilVisor.js'
 import { calcularDemostracionTapVr, dibujarDemostracionTapVr } from './demostracionTapVr.js'
 
 const INDICACIONES = [
-  ['Pulsa tap', 'para seleccionar.'],
-  ['Pulsa dos tap', 'para recentrar.'],
+  ['Pulsa el botón', 'para seleccionar.'],
+  ['Pulsa el botón', 'dos veces', 'para recentrar.'],
 ]
 export const INSTRUCCION_VR = INDICACIONES.flat().join(' ')
 const DISTANCIA = 24
@@ -31,7 +31,7 @@ export function crearInstruccionesVr({ alCambiarVisibilidad, alInvalidar } = {})
   contexto.textAlign = 'center'
   contexto.textBaseline = 'middle'
   INDICACIONES.forEach((indicacion, indice) => {
-    contexto.fillText(indicacion.join(' '), ANCHO / 2, 122 + 96 * indice)
+    contexto.fillText(indicacion.join(' '), ANCHO / 2, 122 + 96 * indice, ANCHO - 48)
   })
   const textura = new CanvasTexture(lienzo)
   textura.colorSpace = SRGBColorSpace
@@ -71,15 +71,16 @@ export function crearInstruccionesVr({ alCambiarVisibilidad, alInvalidar } = {})
     contexto.fillStyle = '#14212f'
     contexto.fillRect(0, 0, ANCHO, ALTO)
     dibujarDemostracionTapVr(contexto, imagenVisor, fotograma)
-    INDICACIONES.forEach(([gesto, accion], indice) => {
+    INDICACIONES.forEach((indicacion, indice) => {
       const filaActiva = fotograma.dobleTap === (indice === 1)
-      const altura = 87 + 126 * indice
-      contexto.fillStyle = filaActiva ? '#d7f6a9' : '#f1f5fa'
-      contexto.font = '600 57px system-ui, sans-serif'
-      contexto.fillText(gesto, 704, altura)
-      contexto.fillStyle = '#d0dbe7'
-      contexto.font = '46px system-ui, sans-serif'
-      contexto.fillText(accion, 704, altura + 52)
+      const altura = 57 + 130 * indice
+      const colorGesto = filaActiva ? '#d7f6a9' : '#f1f5fa'
+      indicacion.forEach((linea, renglon) => {
+        const esAccion = renglon === indicacion.length - 1
+        contexto.fillStyle = esAccion ? '#d0dbe7' : colorGesto
+        contexto.font = esAccion ? '46px system-ui, sans-serif' : '600 57px system-ui, sans-serif'
+        contexto.fillText(linea, 704, altura + 52 * renglon)
+      })
     })
     textura.needsUpdate = true
     alInvalidar?.()

@@ -13,6 +13,8 @@ before(async () => {
   vite = await createServer({ cacheDir: 'node_modules/.vite-pruebas-panel', server: { middlewareMode: true, hmr: false, watch: null } })
   componentes = {
     ...(await vite.ssrLoadModule('/src/componentes/moduloAdministrativo.jsx')),
+    ...(await vite.ssrLoadModule('/src/componentes/dialogoVideosTutoriales.jsx')),
+    ...(await vite.ssrLoadModule('/src/datos/videosTutoriales.js')),
     ...(await vite.ssrLoadModule('/src/componentes/listadoBibliografico.jsx')),
     ...(await vite.ssrLoadModule('/src/componentes/tarjetaLibro.jsx')),
     ...(await vite.ssrLoadModule('/src/componentes/campoFotografiaLibro.jsx')),
@@ -59,7 +61,19 @@ describe('contenedor del panel', () => {
     const navegacion = cabecera.match(/<nav\b[^>]*aria-label="Panel administrativo"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
     assert.match(navegacion, /aria-label="Registros bibliográficos" aria-current="page"/)
     assert.match(navegacion, /data-foco="agregar-navegacion">.*<span>Agregar libro<\/span>/s)
+    assert.match(navegacion, /aria-haspopup="dialog">.*<span>Videos tutoriales<\/span>/s)
     assert.equal(html.includes('<dialog'), false)
+  })
+
+  it('abre los tutoriales en Navegación y ofrece la pestaña Administración', () => {
+    const html = representar('DialogoVideosTutoriales', { alCerrar: nada, videosAdministracion: componentes.VIDEOS_ADMINISTRACION })
+    assert.match(html, /role="tablist"[^>]*>.*role="tab" aria-selected="true"[^>]*>Navegación<\/button>.*role="tab" aria-selected="false"[^>]*>Administración<\/button>/s)
+    assert.equal(contar(html, 'role="tabpanel"'), 2)
+    assert.equal(contar(html, 'class="videos-tutoriales__opcion"'), 4)
+    assert.doesNotMatch(html, /\/api\/admin\/tutoriales|<video\b/)
+    assert.deepEqual(componentes.VIDEOS_ADMINISTRACION.map((video) => video.titulo), [
+      '5. Inicio de sesión', '6. Editar libro', '7. Agregar o eliminar un libro', '8. Búsqueda de un libro', '9. Cerrar sesión',
+    ])
   })
 })
 

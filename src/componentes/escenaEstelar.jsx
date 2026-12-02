@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { crearCampoEstelar } from '../escena/campoEstelar.js'
 import {
   calcularCuaternionVista,
@@ -27,8 +27,17 @@ const AVISO_PERMISO_DENEGADO =
 const AVISO_SENSOR_NO_DISPONIBLE =
   'No se pudo usar el sensor de orientación. Arrastra para mirar alrededor.'
 const DURACION_AVISO_MS = 6000
+const CLAVE_INVITACION_TUTORIALES = 'metseri-invitacion-tutoriales-vista'
 
 const CONSULTA_VERTICAL = '(orientation: portrait)'
+
+function necesitaInvitacionTutoriales() {
+  try {
+    return globalThis.localStorage?.getItem(CLAVE_INVITACION_TUTORIALES) !== '1'
+  } catch {
+    return true
+  }
+}
 
 function suscribirseAOrientacion(alCambiar) {
   const consulta = window.matchMedia(CONSULTA_VERTICAL)
@@ -75,8 +84,13 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
   const campoRef = useRef(null)
   const pantallaRef = useRef(null)
   const controlesRef = useRef(null)
+  const ayudaRef = useRef(null)
+  const idInvitacionTutoriales = useId()
   const [estado, setEstado] = useState({ intento: 0, mensajeError: null })
   const [modo, setModo] = useState('normal')
+  const [origenTutoriales, setOrigenTutoriales] = useState(null)
+  const [ratonSobreAyuda, setRatonSobreAyuda] = useState(false)
+  const [invitacionTutorialesVisible, setInvitacionTutorialesVisible] = useState(necesitaInvitacionTutoriales)
   const [aviso, setAviso] = useState(null)
   const [diagonal, setDiagonal] = useState(leerDiagonalPantalla)
   const [configurandoVisor, setConfigurandoVisor] = useState(false)
@@ -85,6 +99,15 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
   const cuerpo = obtenerCuerpoCeleste(lectura.cuerpoId)
   const { intento, mensajeError } = estado
   const enVertical = useSyncExternalStore(suscribirseAOrientacion, estaEnVertical)
+
+  useEffect(() => {
+    if (!invitacionTutorialesVisible) return
+    try {
+      globalThis.localStorage?.setItem(CLAVE_INVITACION_TUTORIALES, '1')
+    } catch {
+      // La invitación se puede cerrar aunque el navegador bloquee el almacenamiento.
+    }
+  }, [invitacionTutorialesVisible])
 
   const actualizarContenidoFicha = useCallback((cuerpoId, contenido) => {
     campoRef.current?.establecerContenidoFicha(cuerpoId, contenido)
@@ -196,6 +219,8 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
 
   function entrarModoVr() {
     setAviso(null)
+    setOrigenTutoriales(null)
+    setRatonSobreAyuda(false)
     // Primero el sensor: el permiso debe pedirse dentro del gesto, antes de
     // cualquier operación (como la pantalla completa) que consuma la activación.
     controlesRef.current?.entrarVr()
@@ -217,6 +242,22 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
     superficieRef.current?.focus({ preventScroll: true })
   }
 
+  function abrirTutoriales(origen) {
+    setInvitacionTutorialesVisible(false)
+    setRatonSobreAyuda(false)
+    setOrigenTutoriales(origen)
+  }
+
+  function cerrarInvitacionTutoriales() {
+    setInvitacionTutorialesVisible(false)
+    ayudaRef.current?.focus({ preventScroll: true })
+  }
+
+  function cerrarTutoriales() {
+    setOrigenTutoriales(null)
+    origenTutoriales?.focus({ preventScroll: true })
+  }
+
   function guardarConfiguracion(nuevaDiagonal) {
     guardarDiagonalPantalla(nuevaDiagonal)
     setDiagonal(nuevaDiagonal)
@@ -231,13 +272,14 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
 
   return (
     <div className={`escena-estelar escena-estelar--${modo}`} ref={raizRef}>
-      <FranjaInstitucional activa={modo === 'normal'} alAbrirAdministracion={alAbrirAdministracion} />
+      <FranjaInstitucional activa={modo === 'normal'} alAbrirAdministracion={alAbrirAdministracion}
+        tutorialesAbiertos={origenTutoriales !== null} alAbrirTutoriales={abrirTutoriales} alCerrarTutoriales={cerrarTutoriales} />
       <div
         className="escena-estelar__superficie"
         ref={superficieRef}
         role="application"
         aria-label={modo === 'vr'
-          ? 'Cielo con planetas y lunas en VR. Mira un cuerpo celeste y toca para abrir su ficha frente a ti. Mira el lado izquierdo de la tarjeta y toca para ir a la página anterior, o hacia el derecho para avanzar. La zona de avance empieza un poco antes del centro, al 45 % del ancho. En la primera página, retroceder la mantiene abierta. Avanzar desde la última página cierra la ficha sin salir de VR. El puntero indica la dirección o el cierre. Las pestañas y la equis tienen prioridad sobre las zonas de navegación. También puedes mirar fuera de la ficha y tocar para deseleccionar. Pulsa dos tap para recentrar. Ajustar visor y Salir de VR están abajo. Arrastra o usa las flechas para ajustar la mirada sin interrumpir el sensor.'
+          ? 'Cielo con planetas y lunas en VR. Mira un cuerpo celeste y toca para abrir su ficha frente a ti. Mira el lado izquierdo de la tarjeta y toca para ir a la página anterior, o hacia el derecho para avanzar. La zona de avance empieza un poco antes del centro, al 45 % del ancho. En la primera página, retroceder la mantiene abierta. Avanzar desde la última página cierra la ficha sin salir de VR. El puntero indica la dirección o el cierre. Las pestañas y la equis tienen prioridad sobre las zonas de navegación. También puedes mirar fuera de la ficha y tocar para deseleccionar. Pulsa el botón dos veces para recentrar. Ajustar visor y Salir de VR están abajo. Arrastra o usa las flechas para ajustar la mirada sin interrumpir el sensor.'
           : 'Cielo con planetas y lunas. Pasa el mouse sobre un cuerpo celeste para iluminarlo. Haz clic o toca para seleccionarlo y leer su ficha; pulsa de nuevo o toca el fondo para cerrar y deseleccionar. Arrastra o usa las flechas para mirar alrededor.'}
         tabIndex={mensajeError ? -1 : 0}
       />
@@ -278,7 +320,12 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
             )}
             {aviso && <p className="escena-estelar__aviso">{aviso}</p>}
           </div>
-          <div className="escena-estelar__controles" onPointerEnter={() => campoRef.current?.limpiarApuntado()}>
+          {configurandoVisor && <ConfiguracionVisor diagonal={diagonal} alGuardar={guardarConfiguracion} alCerrar={() => setConfigurandoVisor(false)} />}
+        </>
+      )}
+      <div className="escena-estelar__controles" onPointerEnter={() => campoRef.current?.limpiarApuntado()}>
+        {!mensajeError && (
+          <>
             {modo === 'vr' && <button type="button" onClick={ajustarVisor}>
               Ajustar visor
             </button>}
@@ -286,7 +333,7 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
               type="button"
               onClick={recentrar}
             >
-              Recentrar
+              Regresar a inicio
             </button>}
             <button
               type="button"
@@ -294,10 +341,22 @@ export function EscenaEstelar({ alAbrirAdministracion }) {
             >
               {modo === 'vr' ? 'Salir de VR' : 'Entrar VR'}
             </button>
+          </>
+        )}
+        {modo === 'normal' && <button ref={ayudaRef} className="escena-estelar__ayuda" type="button" aria-label="Ayuda" aria-haspopup="dialog"
+          aria-describedby={invitacionTutorialesVisible ? idInvitacionTutoriales : undefined}
+          data-raton-encima={ratonSobreAyuda}
+          onPointerEnter={(evento) => setRatonSobreAyuda(evento.pointerType === 'mouse')}
+          onPointerLeave={() => setRatonSobreAyuda(false)}
+          onClick={(evento) => abrirTutoriales(evento.currentTarget)}>?</button>}
+        {modo === 'normal' && invitacionTutorialesVisible && (
+          <div className="escena-estelar__invitacion-tutoriales">
+            <p id={idInvitacionTutoriales}>Toca el botón <strong>?</strong> para ver los tutoriales.</p>
+            <button className="escena-estelar__cerrar-invitacion" type="button" aria-label="Cerrar invitación a los tutoriales"
+              onClick={cerrarInvitacionTutoriales}>×</button>
           </div>
-          {configurandoVisor && <ConfiguracionVisor diagonal={diagonal} alGuardar={guardarConfiguracion} alCerrar={() => setConfigurandoVisor(false)} />}
-        </>
-      )}
+        )}
+      </div>
     </div>
   )
 }
